@@ -27,8 +27,8 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 ## Resources & Isolation
 
-| Lane | Endpoint / State | Boundary |
-| --- | --- | --- |
-| Dev | `https://linie.dev.hexly.ai` (`127.0.0.1:7064`) | Herdr tab `dev server`; local E2E targets it |
-| CI E2E | `http://127.0.0.1:17064` (`27064` reserved) | `CI=true` isolated preview; refuses occupied port |
-| Prod | `https://linie.hexly.ai` (Worker `linie`) | Read-only unless deploy authorized; no `workers.dev` |
+| Lane   | Endpoint / State                                | Boundary                                             |
+| ------ | ----------------------------------------------- | ---------------------------------------------------- |
+| Dev    | `https://linie.dev.hexly.ai` (`127.0.0.1:7064`) | Herdr tab `dev server`; local E2E targets it         |
+| CI E2E | `http://127.0.0.1:17064` (`27064` reserved)     | `CI=true` isolated preview; refuses occupied port    |
+| Prod   | `https://linie.hexly.ai` (Worker `linie`)       | Read-only unless deploy authorized; no `workers.dev` |
