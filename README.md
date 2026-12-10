@@ -56,7 +56,7 @@ npm run dev
 ```sh
 npm ci
 npm run dev        # cf dev：Vite + workerd，监听 127.0.0.1:7064
-npm run build      # tsc 编译并用 cf 构建，产物在 .cloudflare/output/v0/
+npm run build      # tsc 编译并用 cf 构建，产物在 .cloudflare/output/v1/
 npm run preview    # Worker 感知的本地预览
 npm run lint       # Biome，出现告警即失败
 npm run typecheck  # 严格 TypeScript 检查

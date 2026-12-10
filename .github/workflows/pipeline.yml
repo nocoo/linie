@@ -37,7 +37,7 @@ jobs:
       artifact-name: b1-cf-output
       artifact-path: .cloudflare/output
       deploy-cli: cf
-      cf-version: "1.0.0-beta.26"
+      cf-version: "1.0.0"
       environment: production
       verify-command: "npm run verify:deployment"
       verify-retries: 6

@@ -34,7 +34,7 @@ Chrome already trusts the machine's mkcert CA. Playwright's Node-based request c
 
 `cloudflare.config.ts` is the deployment configuration. The Worker entrypoint is `worker/index.ts`; the Vite plugin builds the React assets and Worker together. The project uses `cf`, not a Wrangler configuration or a hand-built upload format.
 
-The installed `cf` and Cloudflare Vite plugin currently use Cloudflare's documented beta configuration format. Exact versions are pinned in `package-lock.json`. Use a Node release supported by the manifest (22.23+, 24.22+ or 26.12+ within the declared version ranges).
+The installed `cf` and Cloudflare Vite plugin use Cloudflare's Build Output v1 configuration format. Exact versions are pinned in `package-lock.json`. Use a Node release supported by the manifest (22.23+, 24.22+ or 26.12+ within the declared version ranges).
 
 ```sh
 npm run check
@@ -47,7 +47,7 @@ npm run verify:deployment
 
 `npm run deploy` repeats static/coverage checks, builds and deploys the exact prebuilt production output. It needs the already authenticated Cloudflare CLI profile; do not copy credentials into the repository. No database, KV namespace, AI binding, secret or remote development binding is provisioned. The custom domain is declared in configuration. Workers.dev and preview URLs are disabled.
 
-Build output lives in `.cloudflare/output/v0/`. Vite's Worker-aware preview is available through `npm run preview`; do not serve the old `dist/` directory.
+Build output lives in `.cloudflare/output/v1/`. Vite's Worker-aware preview is available through `npm run preview`; do not serve the old `dist/` directory.
 
 Verify the production origin and `/api/live` separately after deployment. A successful local build or upload is not proof that custom-domain DNS, TLS and routing have completed. Record the Worker version ID and source commit in the deployment log after verification. The pinned `nocoo/base-ci` workflows and their activation requirements are described in [CI and continuous deployment](ci.md). Do not claim remote CI passed without an exact-SHA run result.
 

@@ -4,7 +4,7 @@
 
 Linie pins `nocoo/base-ci` at `af9a2b3f82c367d6eb6def5c3583ac717e0868ad`. The provider's workflow input definitions, integration guide and pinned setup/release-source actions were inspected before adoption. No provider source is copied into this repository.
 
-Node 26.13.0, npm 11.20.0 and the project-locked `cf` 1.0.0-beta.26 are used explicitly. Dependency installation is frozen with lifecycle scripts blocked. No production credentials are passed to CI.
+Node 26.13.0, npm 11.20.0 and the project-locked `cf` 1.0.0 are used explicitly. Dependency installation is frozen with lifecycle scripts blocked. No production credentials are passed to CI.
 
 ## CI
 

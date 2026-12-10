@@ -56,7 +56,7 @@ Start replacing data at the Model/ViewModel boundary: `src/models/infrastructure
 ```sh
 npm ci
 npm run dev        # cf dev: Vite + workerd on 127.0.0.1:7064
-npm run build      # tsc then a cf build; output in .cloudflare/output/v0/
+npm run build      # tsc then a cf build; output in .cloudflare/output/v1/
 npm run preview    # Worker-aware local preview
 npm run lint       # Biome, warnings rejected
 npm run typecheck  # strict TypeScript
