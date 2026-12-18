@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.2 - 2026-12-19
+
+- Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and CI Node.js from `26.13.0` to `26.15.1` (CVE-2026-143945).
+- Include Cloudflare CLI (`cf` 1.1.0) migration and routine dependency upgrades since `v0.3.1`.
+
 ## v0.3.1 - 2026-11-07
 
 - Adopt the approved Linie identity artwork as the product mark in the atlas header and the workspace sidebar, replacing the Lucide cube marks.
