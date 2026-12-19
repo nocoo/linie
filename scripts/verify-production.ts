@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+
 import manifest from "../package.json" with { type: "json" };
 import { verifyDeployment } from "./verify-deployment.ts";
 

@@ -1,13 +1,15 @@
 # Linie
 
-Blueprint-inspired network operations frontend template (React 19, strict TypeScript, Vite, Radix Themes, Lucide, Biome) served by a Cloudflare Worker (`cf`).
+Blueprint-inspired network operations frontend template (React 19, strict TypeScript, Vite, Radix Themes, Lucide, Bun 1.5 toolchain) served by a Cloudflare Worker (`cf`).
 Docs: [README](README.md) · [Architecture](docs/architecture.md) · [Deployment](docs/deployment.md) · [CI & Deploy](docs/ci.md) · [CHANGELOG](CHANGELOG.md) · [Retrospective](Retrospective.md)
 
 ## Commands & Pitfalls
 
-- Local dev: run `npm run dev` in Herdr tab `dev server`; do not start background servers.
-- Local HTTPS E2E: `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" PLAYWRIGHT_BASE_URL=https://linie.dev.hexly.ai npm run test:e2e`.
-- No local Git hooks (`planned`); run `npm run check` before commits and `npm run test:e2e` before pushing.
+- Local dev: run `bun run dev` in Herdr tab `dev server`; do not start background servers.
+- Local HTTPS E2E: `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" PLAYWRIGHT_BASE_URL=https://linie.dev.hexly.ai bun run test:e2e`.
+- Local Git hook: `.githooks/pre-commit` (`core.hooksPath=.githooks`) checks staged format/lint, index-snapshot typecheck + unit tests, and `gitleaks`; run `bun run test:e2e` before pushing.
+- `bun lint` lacks Biome's `css/*` rules (including `noImportantStyles` in `src/styles/app.css`); `gitleaks` covers secret scanning.
+- Keep `jsdom` + `scripts/test-setup.ts` preload (with `scripts/jsdom.d.ts`) for `@testing-library/react` `renderHook` ViewModel tests; `scripts/verify-deployment.ts` narrows `fetcher` to avoid Bun's `fetch.preconnect` mismatch.
 
 ## Invariants
 
@@ -16,14 +18,14 @@ Docs: [README](README.md) · [Architecture](docs/architecture.md) · [Deployment
 - `cloudflare.config.ts` and `cf` own build/deploy (`.cloudflare/output/v1/`); never add Wrangler config or deploy with Wrangler.
 - Anonymous `/api/live` returns Worker liveness and `package.json` version with `Cache-Control: no-store`; unknown `/api/*` returns JSON 404.
 - Keep Cloudflare credentials in GitHub `production` env, passed by name to [pipeline.yml](.github/workflows/pipeline.yml); never use `secrets: inherit`.
-- Production deploy (`npm run deploy` or CD) requires authorization; deploys never authorize Git tags or Releases.
+- Production deploy (`bun run deploy` or CD) requires authorization; deploys never authorize Git tags or Releases.
 
 ## Quality Exceptions
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` gates CD in [pipeline.yml](.github/workflows/pipeline.yml)).
 
-- `L1 Unit` (90% st/fn/ln, 85% br): covers `src/models`, `src/viewmodels`, `worker`, `scripts/verify-deployment.ts` (excludes Views and build config).
-- `L2 Runtime`: `N/A` (Worker routes tested in `L1`); `L3 Integration`: `N/A` (covered by `L4` Playwright).
+- `L1 Unit` (aggregate LCOV `LF/LH >= 90%`, `FNF/FNH >= 90%`; `branches` N/A because Bun LCOV omits `BRF/BRH`): enforces `source-globs` over `src/models/**/*.ts`, `src/viewmodels/**/*.ts`, `worker/**/*.ts`, `scripts/verify-deployment.ts` (excludes tests, Views, and build config).
+- `L2 Runtime`: `N/A` (Worker routes tested in Bun test `L1`); `L3 Integration`: `N/A` (covered by `L4` Playwright).
 
 ## Resources & Isolation
 

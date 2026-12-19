@@ -1,5 +1,6 @@
 import { Button, IconButton, Tooltip } from "@radix-ui/themes";
 import { ArrowDownToLine, Plus, RotateCw } from "lucide-react";
+
 import type { AtlasViewModel } from "../viewmodels/useAtlasViewModel";
 
 export function AtlasHeader({ vm }: { vm: AtlasViewModel }) {

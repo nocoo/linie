@@ -1,5 +1,6 @@
 import { IconButton } from "@radix-ui/themes";
 import { CheckCircle2, X } from "lucide-react";
+
 import { DrawingFrame } from "../components/DrawingFrame";
 import { useAtlasViewModel } from "../viewmodels/useAtlasViewModel";
 import { AtlasDialogs } from "./AtlasDialogs";

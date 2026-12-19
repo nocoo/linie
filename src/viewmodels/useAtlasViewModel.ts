@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+
 import {
   buildSnapshot,
   createFleet,
@@ -9,9 +10,9 @@ import {
   networkNodes,
   PAGE_SIZE,
   regions,
+  sampleTraffic,
   type ServerDraft,
   type StatusFilter,
-  sampleTraffic,
   summarizeFleet,
   type TimeRange,
   validateServer,

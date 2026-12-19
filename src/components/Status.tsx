@@ -1,4 +1,5 @@
 import { Badge } from "@radix-ui/themes";
+
 import type { ServerStatus } from "../models/infrastructure";
 
 export function Status({ status }: { status: ServerStatus }) {

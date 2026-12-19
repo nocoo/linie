@@ -1,5 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { CHAT_LIMIT } from "../models/chat";
 import { createFleet, initialIncidents } from "../models/infrastructure";
 import { useChatViewModel } from "./useChatViewModel";

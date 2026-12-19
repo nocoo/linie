@@ -28,10 +28,10 @@ jobs:
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy == true)
-    uses: nocoo/base-ci/.github/workflows/deploy-worker.yml@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+    uses: nocoo/base-ci/.github/workflows/deploy-worker.yml@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
     with:
-      package-manager: npm
-      runtime-version: "11.20.0"
+      package-manager: bun
+      runtime-version: "1.5.0"
       node-version: "26.15.1"
       install-policy: blocked
       artifact-name: b1-cf-output
@@ -39,7 +39,7 @@ jobs:
       deploy-cli: cf
       cf-version: "1.1.0"
       environment: production
-      verify-command: "npm run verify:deployment"
+      verify-command: "bun run verify:deployment"
       verify-retries: 6
       verify-retry-seconds: 10
     secrets:

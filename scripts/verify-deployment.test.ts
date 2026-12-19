@@ -1,7 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { verifyDeployment } from "./verify-deployment";
 
 const healthBody = {
@@ -17,7 +18,9 @@ const healthy = () =>
   Response.json(healthBody, { headers: { "cache-control": "no-store" } });
 let directory: string;
 let responses: Map<string, Response>;
-let fetcher: ReturnType<typeof vi.fn<typeof fetch>>;
+let fetcher: ReturnType<
+  typeof vi.fn<(input: URL, init?: RequestInit) => Promise<Response>>
+>;
 const run = () =>
   verifyDeployment(
     {
@@ -43,12 +46,14 @@ beforeEach(async () => {
     ["/assets/app-abc.js", new Response("console.log('linie');")],
     ["/assets/app-abc.css", new Response("body{margin:0}")],
   ]);
-  fetcher = vi.fn<typeof fetch>(async (input) => {
-    const response = responses.get(new URL(String(input)).pathname);
-    return response
-      ? response.clone()
-      : new Response("missing", { status: 404 });
-  });
+  fetcher = vi.fn<(input: URL, init?: RequestInit) => Promise<Response>>(
+    async (input) => {
+      const response = responses.get(input.pathname);
+      return response
+        ? response.clone()
+        : new Response("missing", { status: 404 });
+    },
+  );
 });
 afterEach(async () => {
   await rm(directory, { recursive: true, force: true });

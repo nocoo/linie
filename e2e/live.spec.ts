@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import manifest from "../package.json" with { type: "json" };
 
 test("serves the versioned health contract without redirects or HTML fallback", async ({

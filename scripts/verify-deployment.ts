@@ -11,7 +11,7 @@ interface Deployment {
 
 export async function verifyDeployment(
   deployment: Deployment,
-  fetcher: typeof fetch = fetch,
+  fetcher: (input: URL, init?: RequestInit) => Promise<Response> = fetch,
 ) {
   const { origin, assetsDirectory, version } = deployment;
   assert.equal(

@@ -1,5 +1,6 @@
 import { Button, Progress } from "@radix-ui/themes";
 import { ArrowUpRight } from "lucide-react";
+
 import { Panel } from "../components/Panel";
 import { Stamp } from "../components/Status";
 import type { AtlasViewModel } from "../viewmodels/useAtlasViewModel";

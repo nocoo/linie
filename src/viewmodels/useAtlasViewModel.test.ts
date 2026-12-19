@@ -1,5 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { PAGE_SIZE, type ServerDraft } from "../models/infrastructure";
 import { useAtlasViewModel } from "./useAtlasViewModel";
 

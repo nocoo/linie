@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { readFile } from "node:fs/promises";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -32,7 +32,7 @@ describe("browser CI isolation", () => {
     expect(config.forbidOnly).toBe(true);
     expect(config.workers).toBe(4);
     expect(config.webServer).toMatchObject({
-      command: "npm run build && npm run preview -- --port 17064 --strictPort",
+      command: "bun run build && bun run preview -- --port 17064 --strictPort",
       url: "http://127.0.0.1:17064/api/live",
       reuseExistingServer: false,
       gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
@@ -44,7 +44,7 @@ describe("browser CI isolation", () => {
     vi.stubEnv("LINIE_E2E_SKIP_BUILD", "1");
     const { default: config } = await import("../playwright.config");
     expect(config.webServer).toMatchObject({
-      command: "npm run preview -- --port 17064 --strictPort",
+      command: "bun run preview -- --port 17064 --strictPort",
     });
   });
 

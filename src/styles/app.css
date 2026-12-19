@@ -1686,11 +1686,8 @@ button:disabled {
   *,
   *::before,
   *::after {
-    /* biome-ignore lint/complexity/noImportantStyles: Accessibility must override component-library motion. */
     animation-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: Accessibility must override component-library motion. */
     transition-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: Accessibility must override component-library motion. */
     scroll-behavior: auto !important;
   }
 }

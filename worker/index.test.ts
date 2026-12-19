@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
+
 import manifest from "../package.json" with { type: "json" };
 import worker from "./index";
 

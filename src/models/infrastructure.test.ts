@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import {
   buildSnapshot,
   createFleet,
@@ -6,8 +7,8 @@ import {
   filterServers,
   initialIncidents,
   regions,
-  type ServerDraft,
   sampleTraffic,
+  type ServerDraft,
   summarizeFleet,
   validateServer,
 } from "./infrastructure";

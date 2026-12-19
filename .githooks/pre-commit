@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+for cmd in git bun gitleaks; do
+  command -v "$cmd" >/dev/null 2>&1 || {
+    echo "pre-commit: $cmd is required" >&2
+    exit 1
+  }
+done
+
+bun fmt --check --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+
+snap="$(mktemp -d "${TMPDIR:-/tmp}/linie-precommit-XXXXXX")"
+trap 'rm -rf "$snap"' EXIT
+git checkout-index --all --force --prefix="$snap/"
+ln -s "$(pwd)/node_modules" "$snap/node_modules"
+(
+  cd "$snap"
+  bun check --no-script
+  bun test src worker scripts
+)
+
+gitleaks git --staged --no-banner --redact

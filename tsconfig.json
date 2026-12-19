@@ -15,7 +15,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true,
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node", "bun"]
   },
   "include": [
     "src",
@@ -24,7 +24,6 @@
     "e2e",
     "cloudflare.config.ts",
     "vite.config.ts",
-    "vitest.config.ts",
     "playwright.config.ts"
   ]
 }

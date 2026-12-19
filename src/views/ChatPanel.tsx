@@ -1,6 +1,7 @@
 import { Button, IconButton, TextArea, Tooltip } from "@radix-ui/themes";
 import { ArrowUp, Bot, MessageSquare, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+
 import { CHAT_LIMIT, chatSuggestions } from "../models/chat";
 import type { ChatViewModel } from "../viewmodels/useChatViewModel";
 

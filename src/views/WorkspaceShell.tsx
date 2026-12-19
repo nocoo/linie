@@ -1,6 +1,7 @@
 import { Button, IconButton, Tooltip, VisuallyHidden } from "@radix-ui/themes";
 import { MessageSquare, PanelLeft } from "lucide-react";
 import { type ReactNode, useCallback, useRef } from "react";
+
 import type { AtlasViewModel } from "../viewmodels/useAtlasViewModel";
 import { useChatViewModel } from "../viewmodels/useChatViewModel";
 import { useShellViewModel } from "../viewmodels/useShellViewModel";
@@ -20,10 +21,11 @@ export function WorkspaceShell({
     incidents: vm.incidents,
   });
   const chatToggle = useRef<HTMLButtonElement>(null);
+  const { setChatOpen } = shell;
   const closeChat = useCallback(() => {
-    shell.setChatOpen(false);
+    setChatOpen(false);
     chatToggle.current?.focus();
-  }, [shell.setChatOpen]);
+  }, [setChatOpen]);
 
   return (
     <div

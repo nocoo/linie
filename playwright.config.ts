@@ -13,8 +13,8 @@ export default defineConfig({
     ? {
         command:
           process.env.LINIE_E2E_SKIP_BUILD === "1"
-            ? "npm run preview -- --port 17064 --strictPort"
-            : "npm run build && npm run preview -- --port 17064 --strictPort",
+            ? "bun run preview -- --port 17064 --strictPort"
+            : "bun run build && bun run preview -- --port 17064 --strictPort",
         url: `${previewOrigin}/api/live`,
         reuseExistingServer: false,
         timeout: 120_000,
