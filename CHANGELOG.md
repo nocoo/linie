@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.3 - 2026-12-20
+
+- Migrate tooling to Bun 1.5.0 native check, fmt, lint, and test with `nocoo/base-ci` `v2026.29`.
+- Align `scripts.check` to pure static S1+S2 verification (`format` + `lint` + `typecheck`) and preserve `check` + `test:coverage` as `scripts.verify` (used by `scripts.deploy`).
+
 ## v0.3.2 - 2026-12-19
 
 - Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and CI Node.js from `26.13.0` to `26.15.1` (CVE-2026-143945).
