@@ -7,6 +7,7 @@ Docs: [README](README.md) · [Architecture](docs/architecture.md) · [Deployment
 
 - Local dev: run `bun run dev` in Herdr tab `dev server`; do not start background servers.
 - Local HTTPS E2E: `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" PLAYWRIGHT_BASE_URL=https://linie.dev.hexly.ai bun run test:e2e`.
+- Static & full checks: `bun run check` runs S1+S2 (`bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck`); `bun run verify` runs `check` + `test:coverage`.
 - Local Git hook: `.githooks/pre-commit` (`core.hooksPath=.githooks`) checks staged format/lint, index-snapshot typecheck + unit tests, and `gitleaks`; run `bun run test:e2e` before pushing.
 - `bun lint` lacks Biome's `css/*` rules (including `noImportantStyles` in `src/styles/app.css`); `gitleaks` covers secret scanning.
 - Keep `jsdom` + `scripts/test-setup.ts` preload (with `scripts/jsdom.d.ts`) for `@testing-library/react` `renderHook` ViewModel tests; `scripts/verify-deployment.ts` narrows `fetcher` to avoid Bun's `fetch.preconnect` mismatch.

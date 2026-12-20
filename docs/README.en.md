@@ -85,7 +85,7 @@ Views consume the ViewModel and do not own infrastructure business rules; permis
 A Cloudflare Worker serves both the static assets and the anonymous health endpoint. `cloudflare.config.ts` is the configuration and deployment uses `cf`; there is no Wrangler configuration.
 
 ```sh
-npm run check
+bun run verify
 npm run deploy:dry-run    # build and validate the prebuilt output without uploading
 npm run deploy            # needs an authenticated cf profile, and explicit authorization
 npm run verify:deployment # verify the public version and entry-asset hashes
@@ -101,7 +101,8 @@ No database, KV namespace, AI binding or secret is provisioned. Production is <h
 npm run test           # Vitest: models, view models, Worker routing and deployment-verification logic
 npm run test:coverage  # the same tests with a coverage report
 npm run test:e2e       # Playwright desktop and mobile journeys
-npm run check          # lint + typecheck + coverage tests
+bun run check          # format + lint + typecheck
+bun run verify         # check + coverage tests
 ```
 
 `npm run test:e2e` needs an installed Chrome and an already running server: start `npm run dev` as above, then tests target `http://127.0.0.1:7064` unless `PLAYWRIGHT_BASE_URL` points elsewhere. With `CI=true`, Playwright builds the app and starts its own isolated preview on `127.0.0.1:17064` instead of reusing a running server. In a fresh CI environment, first run `npx playwright install --with-deps chromium` to install Playwright's full Chromium and its runtime dependencies. For local HTTPS acceptance:

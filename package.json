@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "cf dev",
     "build": "bun check --no-script && cf build",
-    "deploy": "bun run check && bun run build && cf deploy --prebuilt --mode production",
+    "deploy": "bun run verify && bun run build && cf deploy --prebuilt --mode production",
     "deploy:dry-run": "bun run build && cf deploy --prebuilt --dry-run --mode production",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "bun lint --no-script --max-warnings=0",
@@ -16,7 +16,8 @@
     "format": "bun fmt --check --no-script",
     "format:write": "bun fmt --no-script",
     "typecheck": "bun check --no-script",
-    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun check --no-script && bun run test:coverage",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+    "verify": "bun run check && bun run test:coverage",
     "test": "bun test src worker scripts",
     "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src worker scripts",
     "test:e2e": "playwright test",

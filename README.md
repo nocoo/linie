@@ -85,7 +85,7 @@ Views 只消费 ViewModel，不持有基础设施业务规则；权限校验与�
 Cloudflare Worker 同时托管静态资源和匿名健康端点。配置在 `cloudflare.config.ts`，部署用 `cf`，没有 Wrangler 配置。
 
 ```sh
-npm run check
+bun run verify
 npm run deploy:dry-run    # 构建并校验预构建产物，不上传
 npm run deploy            # 需要已登录的 cf 配置，且只有明确授权时才发布
 npm run verify:deployment # 校验线上版本与入口资源哈希
@@ -101,7 +101,8 @@ npm run verify:deployment # 校验线上版本与入口资源哈希
 npm run test           # Vitest：模型、视图模型、Worker 路由与部署校验逻辑
 npm run test:coverage  # 同样的测试并输出覆盖率报告
 npm run test:e2e       # Playwright 桌面与手机流程
-npm run check          # lint + typecheck + 覆盖率测试
+bun run check          # format + lint + typecheck
+bun run verify         # check + 覆盖率测试
 ```
 
 `npm run test:e2e` 需要已安装 Chrome，并且本地已经有一个运行中的服务：先按上面的方式 `npm run dev`，默认访问 `http://127.0.0.1:7064`，也可以用 `PLAYWRIGHT_BASE_URL` 指向其他来源。设置 `CI=true` 时 Playwright 会自己构建，并在 `127.0.0.1:17064` 启动隔离预览，不复用已在运行的服务。全新 CI 环境需要先运行 `npx playwright install --with-deps chromium`，安装 Playwright 管理的完整 Chromium 与运行依赖。走本机 HTTPS 验收时：
