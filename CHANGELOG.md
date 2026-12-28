@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.4 - 2026-12-28
+
+- Emit static `GET /live.json` health endpoint at build output root with `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets while keeping `/api/live` active.
+- Extend deployment verification and E2E checks to cover `/live.json` alongside `/api/live`.
+- Include dependency bumps (`vite` 8.4.5, `@cloudflare/vite-plugin` 2.2.3, `@playwright/test` 1.66.1) since `v0.3.3`.
+
 ## v0.3.3 - 2026-12-20
 
 - Migrate tooling to Bun 1.5.0 native check, fmt, lint, and test with `nocoo/base-ci` `v2026.29`.
