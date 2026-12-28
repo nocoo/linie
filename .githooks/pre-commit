@@ -18,7 +18,7 @@ ln -s "$(pwd)/node_modules" "$snap/node_modules"
 (
   cd "$snap"
   bun check --no-script
-  bun test src worker scripts
+  bun test src scripts
 )
 
 gitleaks git --staged --no-banner --redact

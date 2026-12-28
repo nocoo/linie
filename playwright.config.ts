@@ -15,7 +15,7 @@ export default defineConfig({
           process.env.LINIE_E2E_SKIP_BUILD === "1"
             ? "bun run preview -- --port 17064 --strictPort"
             : "bun run build && bun run preview -- --port 17064 --strictPort",
-        url: `${previewOrigin}/api/live`,
+        url: `${previewOrigin}/live.json`,
         reuseExistingServer: false,
         timeout: 120_000,
         gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },

@@ -10,10 +10,14 @@ function staticLivePlugin(): PluginOption {
     name: "static-live",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (
-          new URL(req.url ?? "/", "http://localhost").pathname !== "/live.json"
-        )
-          return next();
+        const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+        if (pathname === "/api/live") {
+          res.statusCode = 301;
+          res.setHeader("Location", "/live.json");
+          res.end();
+          return;
+        }
+        if (pathname !== "/live.json") return next();
         res.setHeader("Content-Type", "application/json; charset=utf-8");
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("X-Robots-Tag", "noindex");

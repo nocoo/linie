@@ -17,7 +17,7 @@ Docs: [README](README.md) · [Architecture](docs/architecture.md) · [Deployment
 - Keep blueprint shell, Radix controls (SVG for topology/telemetry), and MVVM layers (`models`/`viewmodels`/`views`/`components`/`styles`).
 - Sidebar starts expanded with one toolbar toggle; right companion starts closed as read-only local simulation; always keep demo status visible.
 - `cloudflare.config.ts` and `cf` own build/deploy (`.cloudflare/output/v1/`); never add Wrangler config or deploy with Wrangler.
-- For `/live.json` or `/api/live` and monitoring setup, use `system1-live`. Static `/live.json` is emitted at build output root with `Cache-Control: no-store` and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets (`runWorkerFirst: ["/api/*"]`); anonymous `/api/live` remains active via `worker/index.ts` and unknown `/api/*` returns JSON 404.
+- For `/live.json` and monitoring setup, use `system1-live`. Static `/live.json` is emitted at build output root with `Cache-Control: no-store` and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets (0 Worker invocations, no Worker entrypoint); legacy `/api/live` returns `301 -> /live.json` via `public/_redirects`.
 - Keep Cloudflare credentials in GitHub `production` env, passed by name to [pipeline.yml](.github/workflows/pipeline.yml); never use `secrets: inherit`.
 - Production deploy (`bun run deploy` or CD) requires authorization; deploys never authorize Git tags or Releases.
 
@@ -25,8 +25,8 @@ Docs: [README](README.md) · [Architecture](docs/architecture.md) · [Deployment
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` gates CD in [pipeline.yml](.github/workflows/pipeline.yml)).
 
-- `L1 Unit` (aggregate LCOV `LF/LH >= 90%`, `FNF/FNH >= 90%`; `branches` N/A because Bun LCOV omits `BRF/BRH`): enforces `source-globs` over `src/models/**/*.ts`, `src/viewmodels/**/*.ts`, `worker/**/*.ts`, `scripts/verify-deployment.ts` (excludes tests, Views, and build config).
-- `L2 Runtime`: `N/A` (Worker routes tested in Bun test `L1`); `L3 Integration`: `N/A` (covered by `L4` Playwright).
+- `L1 Unit` (aggregate LCOV `LF/LH >= 90%`, `FNF/FNH >= 90%`; `branches` N/A because Bun LCOV omits `BRF/BRH`): enforces `source-globs` over `src/models/**/*.ts`, `src/viewmodels/**/*.ts`, `scripts/verify-deployment.ts` (excludes tests, Views, and build config).
+- `L2 Runtime`: `N/A` (pure static assets with no Worker runtime); `L3 Integration`: `N/A` (covered by `L4` Playwright).
 
 ## Resources & Isolation
 

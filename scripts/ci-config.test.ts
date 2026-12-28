@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
 afterEach(() => {
@@ -17,15 +18,24 @@ describe("static /live.json configuration", () => {
     expect(block).toContain("X-Robots-Tag: noindex");
   });
 
-  it("routes /live.json directly to Cloudflare Static Assets while keeping /api/*", async () => {
+  it("configures public/_redirects to return 301 for /api/live -> /live.json", async () => {
+    const redirects = await readFile("public/_redirects", "utf8");
+    expect(redirects).toMatch(/^\/api\/live\s+\/live\.json\s+301$/m);
+  });
+
+  it("serves pure static assets with no Worker shim", async () => {
     const { default: config } = await import("../cloudflare.config");
-    const assets = config.worker.assets;
-    expect(assets?.notFoundHandling).toBe("single-page-application");
-    expect(Array.isArray(assets?.runWorkerFirst)).toBe(true);
-    const rules = assets?.runWorkerFirst as string[];
-    expect(rules).toContain("/api/*");
-    expect(rules).not.toContain("/live.json");
-    expect(rules).not.toContain("/*");
+    const worker = config.worker as {
+      entrypoint?: string;
+      assets?: {
+        notFoundHandling?: string;
+        runWorkerFirst?: boolean | string[];
+      };
+    };
+    expect(worker.entrypoint).toBeUndefined();
+    expect(worker.assets?.notFoundHandling).toBe("single-page-application");
+    expect(worker.assets?.runWorkerFirst).toBeUndefined();
+    expect(existsSync("worker/index.ts")).toBe(false);
   });
 });
 
@@ -56,7 +66,7 @@ describe("browser CI isolation", () => {
     expect(config.workers).toBe(4);
     expect(config.webServer).toMatchObject({
       command: "bun run build && bun run preview -- --port 17064 --strictPort",
-      url: "http://127.0.0.1:17064/api/live",
+      url: "http://127.0.0.1:17064/live.json",
       reuseExistingServer: false,
       gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
     });

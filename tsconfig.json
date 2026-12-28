@@ -19,7 +19,6 @@
   },
   "include": [
     "src",
-    "worker",
     "scripts",
     "e2e",
     "cloudflare.config.ts",

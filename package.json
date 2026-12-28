@@ -18,8 +18,8 @@
     "typecheck": "bun check --no-script",
     "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
     "verify": "bun run check && bun run test:coverage",
-    "test": "bun test src worker scripts",
-    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src worker scripts",
+    "test": "bun test src scripts",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src scripts",
     "test:e2e": "playwright test",
     "verify:deployment": "bun scripts/verify-production.ts"
   },

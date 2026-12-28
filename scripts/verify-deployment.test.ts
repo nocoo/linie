@@ -5,17 +5,8 @@ import { join } from "node:path";
 
 import { verifyDeployment } from "./verify-deployment";
 
-const healthBody = {
-  status: "ok",
-  service: "linie",
-  version: "0.2.0",
-  scope: "worker-liveness",
-  dataMode: "simulation",
-};
 const html =
   '<html><script src="/assets/app-abc.js"></script><link href="/assets/app-abc.css"></html>';
-const healthy = () =>
-  Response.json(healthBody, { headers: { "cache-control": "no-store" } });
 const staticLiveOk = () =>
   new Response(JSON.stringify({ status: "ok", version: "0.2.0" }), {
     headers: {
@@ -23,6 +14,11 @@ const staticLiveOk = () =>
       "cache-control": "no-store",
       "x-robots-tag": "noindex",
     },
+  });
+const legacyRedirect = () =>
+  new Response(null, {
+    status: 301,
+    headers: { location: "/live.json" },
   });
 let directory: string;
 let responses: Map<string, Response>;
@@ -50,7 +46,7 @@ beforeEach(async () => {
   await writeFile(join(directory, "assets/app-abc.css"), "body{margin:0}");
   responses = new Map([
     ["/live.json", staticLiveOk()],
-    ["/api/live", healthy()],
+    ["/api/live", legacyRedirect()],
     ["/", new Response(html, { headers: { "content-type": "text/html" } })],
     ["/assets/app-abc.js", new Response("console.log('linie');")],
     ["/assets/app-abc.css", new Response("body{margin:0}")],
@@ -70,7 +66,7 @@ afterEach(async () => {
 });
 
 describe("production deployment verification", () => {
-  it("verifies exact version, homepage references and asset bytes", async () => {
+  it("verifies /live.json, /api/live 301 redirect, homepage references and asset bytes", async () => {
     vi.stubGlobal("fetch", fetcher);
     const result = await verifyDeployment({
       origin: "https://linie.example",
@@ -83,8 +79,10 @@ describe("production deployment verification", () => {
       result.assets.every((asset) => /^[a-f0-9]{64}$/.test(asset.sha256)),
     ).toBe(true);
     expect(fetcher).toHaveBeenCalledTimes(5);
-    for (const [, options] of fetcher.mock.calls) {
-      expect(options?.redirect).toBe("error");
+    for (const [url, options] of fetcher.mock.calls) {
+      expect(options?.redirect).toBe(
+        url.pathname === "/api/live" ? "manual" : "error",
+      );
       expect(options?.signal).toBeInstanceOf(AbortSignal);
     }
   });
@@ -104,20 +102,15 @@ describe("production deployment verification", () => {
   });
 
   it("fails on an unhealthy status code or network error", async () => {
-    responses.set("/api/live", new Response("failure", { status: 503 }));
+    responses.set("/live.json", new Response("failure", { status: 503 }));
     await expect(run()).rejects.toThrow("Unexpected HTTP status");
     fetcher.mockRejectedValueOnce(new Error("connection failed"));
     await expect(run()).rejects.toThrow("connection failed");
   });
 
-  it("rejects HTML and missing content-type on the health route", async () => {
-    responses.set("/api/live", new Response("<html>fallback</html>"));
+  it("rejects invalid /live.json headers, payload, or oversized response", async () => {
+    responses.set("/live.json", new Response("<html>fallback</html>"));
     await expect(run()).rejects.toThrow();
-    responses.set("/api/live", new Response(null));
-    await expect(run()).rejects.toThrow();
-  });
-
-  it("rejects invalid /live.json headers or payload", async () => {
     responses.set(
       "/live.json",
       new Response(JSON.stringify({ status: "ok", version: "0.2.0" }), {
@@ -139,36 +132,28 @@ describe("production deployment verification", () => {
       }),
     );
     await expect(run()).rejects.toThrow();
-  });
-
-  it("rejects cached success and malformed JSON", async () => {
-    responses.set("/api/live", Response.json(healthBody));
-    await expect(run()).rejects.toThrow();
     responses.set(
-      "/api/live",
-      new Response("invalid-json", {
+      "/live.json",
+      new Response("x".repeat(5000), {
         headers: {
-          "content-type": "application/json",
+          "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store",
+          "x-robots-tag": "noindex",
         },
       }),
     );
-    await expect(run()).rejects.toThrow();
+    await expect(run()).rejects.toThrow("4096");
   });
 
-  it.each(["version", "service", "status", "scope", "dataMode"])(
-    "rejects a mismatched %s",
-    async (key) => {
-      responses.set(
-        "/api/live",
-        Response.json(
-          { ...healthBody, [key]: "wrong" },
-          { headers: { "cache-control": "no-store" } },
-        ),
-      );
-      await expect(run()).rejects.toThrow();
-    },
-  );
+  it("rejects missing or misdirected /api/live 301 redirect", async () => {
+    responses.set("/api/live", new Response("ok", { status: 200 }));
+    await expect(run()).rejects.toThrow("Expected HTTP 301");
+    responses.set(
+      "/api/live",
+      new Response(null, { status: 301, headers: { location: "/other" } }),
+    );
+    await expect(run()).rejects.toThrow("Unexpected /api/live redirect");
+  });
 
   it.each([
     '<script src="/assets/app-abc.js"></script>',

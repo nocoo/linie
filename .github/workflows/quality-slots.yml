@@ -129,11 +129,11 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
           install-policy: blocked
-          command: "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src worker scripts"
+          command: "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src scripts"
           coverage-dir: "coverage"
           min-lines: "90"
           min-functions: "90"
-          source-globs: "src/models/**/*.ts,src/viewmodels/**/*.ts,worker/**/*.ts,scripts/verify-deployment.ts"
+          source-globs: "src/models/**/*.ts,src/viewmodels/**/*.ts,scripts/verify-deployment.ts"
           exclude-globs: "**/*.test.ts,**/*.test.tsx"
       - name: Record SHA
         id: record-sha

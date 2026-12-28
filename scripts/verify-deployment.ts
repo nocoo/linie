@@ -45,19 +45,21 @@ export async function verifyDeployment(
   );
   assert.deepEqual(JSON.parse(rawStaticLive), { status: "ok", version });
 
-  const health = await request("/api/live");
-  assert.match(
-    health.headers.get("content-type") ?? "",
-    /^application\/json\b/i,
-  );
-  assert.equal(health.headers.get("cache-control"), "no-store");
-  assert.deepEqual(await health.json(), {
-    status: "ok",
-    service: "linie",
-    version,
-    scope: "worker-liveness",
-    dataMode: "simulation",
+  const legacyLive = await fetcher(new URL("/api/live", origin), {
+    redirect: "manual",
+    signal: AbortSignal.timeout(10_000),
   });
+  assert.equal(
+    legacyLive.status,
+    301,
+    `Expected HTTP 301 for /api/live, got ${legacyLive.status}`,
+  );
+  const location = legacyLive.headers.get("location") ?? "";
+  assert.match(
+    location,
+    /^(?:https:\/\/[^/]+)?\/live\.json$/i,
+    `Unexpected /api/live redirect location: ${location}`,
+  );
 
   const localHtml = await readFile(join(assetsDirectory, "index.html"), "utf8");
   const paths = [
