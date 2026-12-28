@@ -31,6 +31,20 @@ export async function verifyDeployment(
     );
     return response;
   };
+  const staticLive = await request("/live.json");
+  assert.match(
+    staticLive.headers.get("content-type") ?? "",
+    /^application\/json;\s*charset=utf-8$/i,
+  );
+  assert.match(staticLive.headers.get("cache-control") ?? "", /\bno-store\b/i);
+  assert.match(staticLive.headers.get("x-robots-tag") ?? "", /\bnoindex\b/i);
+  const rawStaticLive = await staticLive.text();
+  assert(
+    Buffer.byteLength(rawStaticLive, "utf8") <= 4096,
+    "/live.json exceeds 4096 bytes",
+  );
+  assert.deepEqual(JSON.parse(rawStaticLive), { status: "ok", version });
+
   const health = await request("/api/live");
   assert.match(
     health.headers.get("content-type") ?? "",

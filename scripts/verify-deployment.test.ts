@@ -16,6 +16,14 @@ const html =
   '<html><script src="/assets/app-abc.js"></script><link href="/assets/app-abc.css"></html>';
 const healthy = () =>
   Response.json(healthBody, { headers: { "cache-control": "no-store" } });
+const staticLiveOk = () =>
+  new Response(JSON.stringify({ status: "ok", version: "0.2.0" }), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex",
+    },
+  });
 let directory: string;
 let responses: Map<string, Response>;
 let fetcher: ReturnType<
@@ -41,6 +49,7 @@ beforeEach(async () => {
   );
   await writeFile(join(directory, "assets/app-abc.css"), "body{margin:0}");
   responses = new Map([
+    ["/live.json", staticLiveOk()],
     ["/api/live", healthy()],
     ["/", new Response(html, { headers: { "content-type": "text/html" } })],
     ["/assets/app-abc.js", new Response("console.log('linie');")],
@@ -73,7 +82,7 @@ describe("production deployment verification", () => {
     expect(
       result.assets.every((asset) => /^[a-f0-9]{64}$/.test(asset.sha256)),
     ).toBe(true);
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledTimes(5);
     for (const [, options] of fetcher.mock.calls) {
       expect(options?.redirect).toBe("error");
       expect(options?.signal).toBeInstanceOf(AbortSignal);
@@ -105,6 +114,30 @@ describe("production deployment verification", () => {
     responses.set("/api/live", new Response("<html>fallback</html>"));
     await expect(run()).rejects.toThrow();
     responses.set("/api/live", new Response(null));
+    await expect(run()).rejects.toThrow();
+  });
+
+  it("rejects invalid /live.json headers or payload", async () => {
+    responses.set(
+      "/live.json",
+      new Response(JSON.stringify({ status: "ok", version: "0.2.0" }), {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      }),
+    );
+    await expect(run()).rejects.toThrow();
+    responses.set(
+      "/live.json",
+      new Response(JSON.stringify({ status: "ok", version: "9.9.9" }), {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+          "x-robots-tag": "noindex",
+        },
+      }),
+    );
     await expect(run()).rejects.toThrow();
   });
 

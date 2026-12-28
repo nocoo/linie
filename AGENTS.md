@@ -17,7 +17,7 @@ Docs: [README](README.md) · [Architecture](docs/architecture.md) · [Deployment
 - Keep blueprint shell, Radix controls (SVG for topology/telemetry), and MVVM layers (`models`/`viewmodels`/`views`/`components`/`styles`).
 - Sidebar starts expanded with one toolbar toggle; right companion starts closed as read-only local simulation; always keep demo status visible.
 - `cloudflare.config.ts` and `cf` own build/deploy (`.cloudflare/output/v1/`); never add Wrangler config or deploy with Wrangler.
-- Anonymous `/api/live` returns Worker liveness and `package.json` version with `Cache-Control: no-store`; unknown `/api/*` returns JSON 404.
+- For `/live.json` or `/api/live` and monitoring setup, use `system1-live`. Static `/live.json` is emitted at build output root with `Cache-Control: no-store` and `X-Robots-Tag: noindex`, served directly by Cloudflare Static Assets (`runWorkerFirst: ["/api/*"]`); anonymous `/api/live` remains active via `worker/index.ts` and unknown `/api/*` returns JSON 404.
 - Keep Cloudflare credentials in GitHub `production` env, passed by name to [pipeline.yml](.github/workflows/pipeline.yml); never use `secrets: inherit`.
 - Production deploy (`bun run deploy` or CD) requires authorization; deploys never authorize Git tags or Releases.
 

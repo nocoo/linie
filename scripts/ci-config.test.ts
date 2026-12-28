@@ -6,6 +6,29 @@ afterEach(() => {
   vi.resetModules();
 });
 
+describe("static /live.json configuration", () => {
+  it("configures public/_headers with required headers for /live.json", async () => {
+    const headers = await readFile("public/_headers", "utf8");
+    const liveBlock = headers.match(/^\/live\.json\n((?:[ \t]+.+\n?)*)/m);
+    expect(liveBlock).not.toBeNull();
+    const block = liveBlock?.[1] ?? "";
+    expect(block).toContain("Content-Type: application/json; charset=utf-8");
+    expect(block).toContain("Cache-Control: no-store");
+    expect(block).toContain("X-Robots-Tag: noindex");
+  });
+
+  it("routes /live.json directly to Cloudflare Static Assets while keeping /api/*", async () => {
+    const { default: config } = await import("../cloudflare.config");
+    const assets = config.worker.assets;
+    expect(assets?.notFoundHandling).toBe("single-page-application");
+    expect(Array.isArray(assets?.runWorkerFirst)).toBe(true);
+    const rules = assets?.runWorkerFirst as string[];
+    expect(rules).toContain("/api/*");
+    expect(rules).not.toContain("/live.json");
+    expect(rules).not.toContain("/*");
+  });
+});
+
 describe("deployment secret boundaries", () => {
   it("passes only the named production secrets to the reusable deployment job", async () => {
     const deploy = await readFile(".github/workflows/pipeline.yml", "utf8");
